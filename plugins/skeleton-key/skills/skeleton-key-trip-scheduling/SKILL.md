@@ -499,8 +499,8 @@ that tool), don't call it again.
 ## If the tools aren't connected
 
 Say so, and tell the user how to connect: Skeleton Key's MCP server is
-`https://useskeletonkey.com/api/mcp` — added as a custom connector on claude.ai, or via
-`claude mcp add` in Claude Code; their Skeleton Key account page has instructions. Meanwhile you
+`https://useskeletonkey.com/api/mcp`, and https://useskeletonkey.com/ai has setup instructions for
+each AI app. Meanwhile you
 can still run the intake, discuss methodology, and sketch **structural** day plans — how many
 rooms, which areas, what sequence — but never clock times: with no slot source, every specific
 time would be invented, and the "pin only real times" rule does not relax just because the data
