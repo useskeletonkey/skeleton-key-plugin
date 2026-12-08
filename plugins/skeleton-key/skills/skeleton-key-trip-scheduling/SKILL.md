@@ -5,7 +5,7 @@ description: >-
   daily intensity, meals and travel buffers, geographic clustering, booking order, arrival/departure
   days, multi-city routing, lodging moves, rest or tourism days, day-trips, or scheduling around an
   anchor event or convention (e.g. an organized escape-room tour) — and whenever operating the
-  Skeleton Key trip-planner tools (schedule_game, book_game, evaluate_schedule, etc.). Trigger even
+  Skeleton Key trip-planner tools (schedule_game, mark_game_booked, evaluate_schedule, etc.). Trigger even
   on short asks like "plan my escape room trip," "build the schedule," or "what should each day
   look like."
 ---
@@ -267,19 +267,19 @@ a break already stored on a game carries
 into the draft. Check what it can't: each start is a real slot, and the day's own transport
 (drive/train each way) is a real block, not ignored. Treat any verdict other than `feasible` /
 `feasible_provisional` as a day you must fix (move to other real slots or drop a room and
-flag it) - never fudge. On `indeterminate` (uncached travel legs), call `warm_travel` on the same draft and re-evaluate. Transit legs are
-looked up per date, so a transit leg you move to another day can come back uncached; the warm
-fetches it for that day. Legs in `failed` / `failedPairs` are still uncached, and each says why:
+flag it) - never fudge. On `indeterminate` (uncached travel legs), call `fetch_travel_times` on the same draft and re-evaluate. Transit legs are
+looked up per date, so a transit leg you move to another day can come back uncached;
+`fetch_travel_times` gets it for that day. Legs in `failed` / `failedPairs` are still uncached, and each says why:
 
-- `rate_limited` — the budget is busy. Wait `retryAfterSeconds`, then call `warm_travel` again.
-- `out_of_time` — the call's 20 seconds ran out first. Call `warm_travel` again now.
+- `rate_limited` — the budget is busy. Wait `retryAfterSeconds`, then call `fetch_travel_times` again.
+- `out_of_time` — the call's 20 seconds ran out first. Call `fetch_travel_times` again now.
 - `provider_failed` — the travel provider failed for that leg. This is the only reason that
   counts against a leg: after it fails this way twice, accept the `indeterminate` verdict,
   present the day with that leg flagged as unverified, and move on.
 
 Legs in `invalid` / `invalidPairs` start or end at a place whose stored latitude/longitude is out
 of range: retrying won't help, so fix that place's coordinates and evaluate again. Never loop
-warm-then-evaluate past those rules. It does not check player minimums — that arithmetic is yours.
+fetch-then-evaluate past those rules. It does not check player minimums — that arithmetic is yours.
 
 ### Meals are schedule items, not leftovers
 
@@ -469,7 +469,8 @@ availability.
   `transitMode` (`flight`/`train`/`ferry`/`bus`/`other`) for inter-city legs.
 - `set_endpoint` — arrival/departure with already-buffered times (when the group is free to
   leave / must be there, not the flight's times); keep a high-risk arrival day empty.
-- `book_game` — commit in priority × scarcity order.
+- `mark_game_booked` — record a booking the group made on the venue's own site; book in priority ×
+  scarcity order.
 - `list_games` - re-read the pool after a change; this returns the whole pool, not one game.
   Cut games are hidden unless `includeCut: true`.
 - `list_game_availability` - re-read one game's per-date state after a change.
@@ -486,11 +487,11 @@ availability.
   you proposed; never tag games on your own initiative. On a multi-select, a single option adds
   to the game's list and a list replaces it.
 - `add_custom_field` — create a field, only when the user asks for one.
-- `evaluate_schedule` / `warm_travel` — the required verification pair (see Verify).
+- `evaluate_schedule` / `fetch_travel_times` — the required verification pair (see Verify).
 - `list_days` - re-read the schedule after changes.
 
 In a read-only context ("propose, don't change anything"), the full workflow still applies:
-every `list_*`/`get_*` tool, `evaluate_schedule` (stateless), and `warm_travel` (cache-only) are
+every `list_*`/`get_*` tool, `evaluate_schedule` (stateless), and `fetch_travel_times` (cache-only) are
 safe; present the proposal instead of writing it.
 
 The `scheduling_playbook` tool returns this same text. Once you have it (as this skill or from
@@ -520,4 +521,4 @@ is missing.
 | Treating a lodging pin as the fixed center of gravity | Lodging placed before key facts land is provisional — say so in placement reasoning |
 | Smoothing a lumpy slot grid into a tidy fake schedule | Report the real gaps, late finishes, and tight transfers as flags |
 | Tightening (or padding) the time after a room without checking the profile | Post-game time is a dial: ask at intake and just-in-time; zero is as valid as 30, and a gap the user built in is theirs |
-| Re-warming travel over and over on an `indeterminate` day | Once a leg has come back `provider_failed` twice, accept the verdict and flag that leg; `rate_limited` and `out_of_time` only mean wait or call again |
+| Re-fetching travel times over and over on an `indeterminate` day | Once a leg has come back `provider_failed` twice, accept the verdict and flag that leg; `rate_limited` and `out_of_time` only mean wait or call again |
