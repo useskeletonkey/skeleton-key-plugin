@@ -13,14 +13,27 @@ This plugin bundles two things:
 
 ## Install
 
-In Claude Code, run:
+Add Skeleton Key from Claude's plugin directory, on any Claude plan
+including Free:
+
+https://claude.ai/plugins/id/plugin_01Sa4emhRVmA9hmiCSRJgWfD
+
+In the Claude app it's under Customize, then Plugins. Claude Code (2.1.273
+or later) gets the plugin too when it's signed in to the same Claude
+account. It loads at the next session start, or run `/reload-plugins` in a
+running session.
+
+### Claude Code with an API key, Bedrock or Vertex
+
+Plugins added on claude.ai don't sync to these sign-ins. Install from this
+repository instead:
 
 ```
 /plugin marketplace add useskeletonkey/skeleton-key-plugin
 /plugin install skeleton-key@skeleton-key
 ```
 
-Sign in when prompted (OAuth) the first time.
+Sign in to Skeleton Key when prompted.
 
 ## Learn more
 
